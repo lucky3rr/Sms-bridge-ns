@@ -25,9 +25,6 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.rounded.AdminPanelSettings
-import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.CloudSync
 import androidx.compose.material.icons.rounded.MarkEmailRead
 import androidx.compose.material.icons.rounded.PauseCircle
 import androidx.compose.material.icons.rounded.PhoneAndroid
@@ -53,7 +50,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -137,21 +133,6 @@ fun OneTapPermissionHeroCard(
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
-
-      Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        PermissionBenefitRow(
-          icon = Icons.Rounded.CheckCircle,
-          text = stringResource(R.string.permission_benefit_once),
-        )
-        PermissionBenefitRow(
-          icon = Icons.Rounded.Bolt,
-          text = stringResource(R.string.permission_benefit_background),
-        )
-        PermissionBenefitRow(
-          icon = Icons.Rounded.CloudSync,
-          text = stringResource(R.string.permission_benefit_admin_direct),
-        )
-      }
 
       Button(
         onClick = onRequestPermission,
@@ -295,29 +276,6 @@ fun WaitingForAdminCard(
         Text(text = stringResource(R.string.action_check_now))
       }
     }
-  }
-}
-
-@Composable
-private fun PermissionBenefitRow(
-  icon: ImageVector,
-  text: String,
-) {
-  Row(
-    verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(10.dp),
-  ) {
-    Icon(
-      imageVector = icon,
-      contentDescription = null,
-      tint = MaterialTheme.colorScheme.tertiary,
-      modifier = Modifier.size(18.dp),
-    )
-    Text(
-      text = text,
-      style = MaterialTheme.typography.bodyMedium,
-      color = MaterialTheme.colorScheme.onSurface,
-    )
   }
 }
 

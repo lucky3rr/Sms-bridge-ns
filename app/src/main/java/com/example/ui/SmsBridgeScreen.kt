@@ -34,22 +34,29 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.AdminPanelSettings
+import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.Sms
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
@@ -67,6 +74,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
@@ -104,6 +114,9 @@ fun SmsBridgeScreen(
     mutableStateOf(hasSmsPermissions(context))
   }
   var showSettingsFallback by remember {
+    mutableStateOf(false)
+  }
+  var showAdminKeyDialog by remember {
     mutableStateOf(false)
   }
 
@@ -232,7 +245,7 @@ fun SmsBridgeScreen(
                   .padding(end = 8.dp)
                   .minimumInteractiveComponentSize()
                   .clip(RoundedCornerShape(999.dp))
-                  .clickable(onClick = { viewModel.openAdminMode() })
+                  .clickable(onClick = { showAdminKeyDialog = true })
                   .testTag("admin_logo_button"),
               ) {
                 Row(
@@ -382,7 +395,113 @@ fun SmsBridgeScreen(
       }
     }
   }
+
+  if (showAdminKeyDialog) {
+    AdminAccessKeyDialog(
+      onDismiss = { showAdminKeyDialog = false },
+      onVerified = {
+        showAdminKeyDialog = false
+        viewModel.openAdminMode()
+      },
+    )
+  }
 }
+
+@Composable
+private fun AdminAccessKeyDialog(
+  onDismiss: () -> Unit,
+  onVerified: () -> Unit,
+) {
+  var keyInput by remember { mutableStateOf("") }
+  var keyError by remember { mutableStateOf(false) }
+
+  val verifyKey = {
+    if (keyInput.trim() == ADMIN_ACCESS_KEY) {
+      keyError = false
+      onVerified()
+    } else {
+      keyError = true
+    }
+  }
+
+  AlertDialog(
+    onDismissRequest = onDismiss,
+    icon = {
+      Icon(
+        imageVector = Icons.Rounded.Key,
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.primary,
+      )
+    },
+    title = {
+      Text(
+        text = stringResource(R.string.admin_key_dialog_title),
+        style = MaterialTheme.typography.titleLarge,
+      )
+    },
+    text = {
+      Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(
+          text = stringResource(R.string.admin_key_dialog_desc),
+          style = MaterialTheme.typography.bodyMedium,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        OutlinedTextField(
+          value = keyInput,
+          onValueChange = {
+            keyInput = it
+            keyError = false
+          },
+          singleLine = true,
+          isError = keyError,
+          label = { Text(stringResource(R.string.admin_key_input_label)) },
+          visualTransformation = PasswordVisualTransformation(),
+          keyboardOptions = KeyboardOptions(
+            keyboardType = KeyboardType.Password,
+            imeAction = ImeAction.Done,
+          ),
+          keyboardActions = KeyboardActions(onDone = { verifyKey() }),
+          supportingText = if (keyError) {
+            {
+              Text(
+                text = stringResource(R.string.admin_key_error),
+                color = MaterialTheme.colorScheme.error,
+              )
+            }
+          } else {
+            null
+          },
+          modifier = Modifier
+            .fillMaxWidth()
+            .testTag("admin_access_key_input"),
+        )
+      }
+    },
+    confirmButton = {
+      Button(
+        onClick = verifyKey,
+        enabled = keyInput.isNotBlank(),
+        modifier = Modifier
+          .minimumInteractiveComponentSize()
+          .testTag("admin_access_key_confirm"),
+      ) {
+        Text(text = stringResource(R.string.admin_key_confirm))
+      }
+    },
+    dismissButton = {
+      TextButton(
+        onClick = onDismiss,
+        modifier = Modifier
+          .minimumInteractiveComponentSize()
+          .testTag("admin_access_key_cancel"),
+      ) {
+        Text(text = stringResource(R.string.admin_key_cancel))
+      }
+    },
+  )
+}
+
+private const val ADMIN_ACCESS_KEY = "shr"
 
 @Composable
 private fun ColumnScope.DeviceBridgeContent(

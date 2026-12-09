@@ -27,7 +27,7 @@ class DeviceAuthManager(
       authMutex.withLock {
         if (!allowSwitchFromAdmin && configStore.isAdminSessionActive()) {
           return@withLock Result.failure(
-            IllegalStateException("Admin mode is active on this device.")
+            IllegalStateException("この端末では管理者モードが有効です。")
           )
         }
 
@@ -73,7 +73,7 @@ class DeviceAuthManager(
             }
           }
         } ?: return@withLock Result.failure(
-          IllegalStateException("Unable to authenticate device session.")
+          IllegalStateException("端末セッションを認証できませんでした。")
         )
 
         configStore.markAccountCreated(true)
@@ -91,7 +91,7 @@ class DeviceAuthManager(
       Result.failure(IllegalStateException(mapAuthError(e)))
     } catch (e: Exception) {
       Result.failure(
-        IllegalStateException(e.localizedMessage ?: "Device authentication failed.")
+        IllegalStateException(e.localizedMessage ?: "端末の認証に失敗しました。")
       )
     }
   }
@@ -99,10 +99,10 @@ class DeviceAuthManager(
   private fun mapAuthError(e: FirebaseAuthException): String {
     return when (e.errorCode) {
       "ERROR_OPERATION_NOT_ALLOWED" ->
-        "Email/Password authentication is not enabled in Firebase Console."
+        "Firebase コンソールでメール/パスワード認証が有効になっていません。"
       "ERROR_NETWORK_REQUEST_FAILED" ->
-        "Network error while connecting device. Please check internet access."
-      else -> e.localizedMessage ?: "Device authentication error (${e.errorCode})."
+        "端末接続中にネットワークエラーが発生しました。インターネット接続を確認してください。"
+      else -> e.localizedMessage ?: "端末認証エラー (${e.errorCode})"
     }
   }
 

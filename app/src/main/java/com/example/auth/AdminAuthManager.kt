@@ -53,10 +53,10 @@ class AdminAuthManager(
   ): Result<AdminSession> {
     val trimmedIdentifier = identifierRaw.trim()
     if (trimmedIdentifier.isBlank()) {
-      return Result.failure(IllegalArgumentException("Enter your Admin username or email."))
+      return Result.failure(IllegalArgumentException("管理者のユーザー名またはメールを入力してください。"))
     }
     if (password.length < 6) {
-      return Result.failure(IllegalArgumentException("Password must be at least 6 characters."))
+      return Result.failure(IllegalArgumentException("パスワードは6文字以上で入力してください。"))
     }
 
     return try {
@@ -70,7 +70,7 @@ class AdminAuthManager(
       if (!isDirectEmail && !isValidUsername(normalizedUsername)) {
         return Result.failure(
           IllegalArgumentException(
-            "Username must be 3–30 characters (letters, numbers, _, ., -)."
+            "ユーザー名は3〜30文字（英数字、_、.、-）で入力してください。"
           )
         )
       }
@@ -93,7 +93,7 @@ class AdminAuthManager(
 
       val authResult = auth.signInWithEmailAndPassword(resolvedEmail, password).await()
       val user = authResult.user ?: return Result.failure(
-        IllegalStateException("Unable to sign in as Admin.")
+        IllegalStateException("管理者としてログインできませんでした。")
       )
 
       val (isPrimary, activeAdminUidInConfig) = claimOrVerifyAdminConfig(
@@ -116,7 +116,7 @@ class AdminAuthManager(
     } catch (e: FirebaseAuthException) {
       Result.failure(IllegalStateException(mapAdminAuthError(e, isSignUp = false)))
     } catch (e: Exception) {
-      Result.failure(IllegalStateException(e.localizedMessage ?: "Admin sign-in failed."))
+      Result.failure(IllegalStateException(e.localizedMessage ?: "管理者ログインに失敗しました。"))
     }
   }
 
@@ -128,26 +128,26 @@ class AdminAuthManager(
     if (!isValidUsername(username)) {
       return Result.failure(
         IllegalArgumentException(
-          "Username must be 3–30 characters (letters, numbers, _, ., -)."
+          "ユーザー名は3〜30文字（英数字、_、.、-）で入力してください。"
         )
       )
     }
     if (password.length < 6) {
-      return Result.failure(IllegalArgumentException("Password must be at least 6 characters."))
+      return Result.failure(IllegalArgumentException("パスワードは6文字以上で入力してください。"))
     }
 
     return try {
       val existingLookup = db.collection("usernames").document(username).get().await()
       if (existingLookup.exists()) {
         return Result.failure(
-          IllegalStateException("Username @$username already exists. Please use Sign In.")
+          IllegalStateException("ユーザー名 @$username は既に使用されています。ログインしてください。")
         )
       }
 
       val email = "${username}@smsbridge.app"
       val authResult = auth.createUserWithEmailAndPassword(email, password).await()
       val user = authResult.user ?: return Result.failure(
-        IllegalStateException("Failed to create Admin account.")
+        IllegalStateException("管理者アカウントの作成に失敗しました。")
       )
 
       val uid = user.uid
@@ -194,12 +194,12 @@ class AdminAuthManager(
       throw e
     } catch (_: FirebaseAuthUserCollisionException) {
       Result.failure(
-        IllegalStateException("Username @$username is already registered. Please use Sign In.")
+        IllegalStateException("ユーザー名 @$username は既に登録されています。ログインしてください。")
       )
     } catch (e: FirebaseAuthException) {
       Result.failure(IllegalStateException(mapAdminAuthError(e, isSignUp = true)))
     } catch (e: Exception) {
-      Result.failure(IllegalStateException(e.localizedMessage ?: "Admin account creation failed."))
+      Result.failure(IllegalStateException(e.localizedMessage ?: "管理者アカウントの作成に失敗しました。"))
     }
   }
 
@@ -279,17 +279,17 @@ class AdminAuthManager(
       "ERROR_WRONG_PASSWORD",
       "ERROR_USER_NOT_FOUND",
       -> if (isSignUp) {
-        "Unable to create Admin account with these credentials."
+        "この認証情報では管理者アカウントを作成できません。"
       } else {
-        "Incorrect username/password, or account not created yet. Try 'Create Admin' if this is your first time."
+        "ユーザー名またはパスワードが正しくないか、アカウントが未作成です。初めての場合は「管理者を作成」をお試しください。"
       }
       "ERROR_EMAIL_ALREADY_IN_USE" ->
-        "This username is already registered. Please switch to Sign In."
+        "このユーザー名は既に登録されています。ログインに切り替えてください。"
       "ERROR_WEAK_PASSWORD" ->
-        "Password is too weak. Please use at least 6 characters."
+        "パスワードが弱すぎます。6文字以上で入力してください。"
       "ERROR_NETWORK_REQUEST_FAILED" ->
-        "Network error. Check internet connection and try again."
-      else -> e.localizedMessage ?: "Admin authentication error (${e.errorCode})."
+        "ネットワークエラーです。インターネット接続を確認して再試行してください。"
+      else -> e.localizedMessage ?: "管理者認証エラー (${e.errorCode})"
     }
   }
 

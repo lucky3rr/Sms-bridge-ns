@@ -614,7 +614,7 @@ fun ColumnScope.AdminDashboardContent(
               Text(
                 text = stringResource(
                   R.string.admin_device_messages_header,
-                  selectedDevice.deviceName.ifBlank { "Device" },
+                  selectedDevice.deviceName.ifBlank { "端末" },
                 ),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -740,7 +740,7 @@ private fun AdminDeviceCard(
             modifier = Modifier.size(18.dp),
           )
           Text(
-            text = device.deviceName.ifBlank { "Android Phone" },
+            text = device.deviceName.ifBlank { "Android端末" },
             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,

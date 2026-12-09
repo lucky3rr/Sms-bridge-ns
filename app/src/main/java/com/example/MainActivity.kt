@@ -175,12 +175,12 @@ private fun StartupDiagnosticScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
       ) {
         Text(
-          text = "Startup Error Details",
+          text = "起動エラーの詳細",
           style = MaterialTheme.typography.titleLarge,
           color = MaterialTheme.colorScheme.error,
         )
         Text(
-          text = "Please take a screenshot of this message and share it so we can fix it immediately.",
+          text = "この画面のスクリーンショットを共有していただくと、すぐに対応できます。",
           style = MaterialTheme.typography.bodyMedium,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -206,7 +206,7 @@ private fun StartupDiagnosticScreen(
             .fillMaxWidth()
             .height(48.dp),
         ) {
-          Text(if (copied) "Copied Error" else "Copy Error Details")
+          Text(if (copied) "エラーをコピーしました" else "エラー詳細をコピー")
         }
         if (canContinue) {
           OutlinedButton(
@@ -215,7 +215,7 @@ private fun StartupDiagnosticScreen(
               .fillMaxWidth()
               .height(48.dp),
           ) {
-            Text("Try Opening App Again")
+            Text("アプリをもう一度開く")
           }
         }
       }

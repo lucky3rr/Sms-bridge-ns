@@ -201,7 +201,7 @@ class SmsBridgeViewModel(
             if (firestoreError == null && error is CancellationException) throw error
             val rootError = firestoreError ?: error
             Log.w(TAG, "Error observing admin devices", rootError)
-            emit(UiState.Error(rootError.localizedMessage ?: "Failed to load linked devices"))
+            emit(UiState.Error(rootError.localizedMessage ?: "連携済み端末の読み込みに失敗しました"))
           }
       }
     }
@@ -236,7 +236,7 @@ class SmsBridgeViewModel(
             if (firestoreError == null && error is CancellationException) throw error
             val rootError = firestoreError ?: error
             Log.w(TAG, "Error observing admin device messages", rootError)
-            emit(UiState.Error(rootError.localizedMessage ?: "Failed to load device messages"))
+            emit(UiState.Error(rootError.localizedMessage ?: "端末メッセージの読み込みに失敗しました"))
           }
       }
     }
@@ -269,7 +269,7 @@ class SmsBridgeViewModel(
             it.copy(
               isAuthReady = false,
               isAuthenticating = false,
-              errorMessage = error.localizedMessage ?: "Unable to connect device automatically.",
+              errorMessage = error.localizedMessage ?: "端末の自動接続に失敗しました。",
             )
           }
         }
@@ -322,7 +322,7 @@ class SmsBridgeViewModel(
           _uiState.update {
             it.copy(
               adminAuthSubmitting = false,
-              adminErrorMessage = error.localizedMessage ?: "Admin sign-in failed.",
+              adminErrorMessage = error.localizedMessage ?: "管理者ログインに失敗しました。",
             )
           }
         }
@@ -345,7 +345,7 @@ class SmsBridgeViewModel(
           _uiState.update {
             it.copy(
               adminAuthSubmitting = false,
-              adminErrorMessage = error.localizedMessage ?: "Could not create Admin account.",
+              adminErrorMessage = error.localizedMessage ?: "管理者アカウントの作成に失敗しました。",
             )
           }
         }
@@ -397,9 +397,9 @@ class SmsBridgeViewModel(
             it.copy(
               adminToggleSubmittingDeviceId = null,
               infoMessage = if (active) {
-                "Device auto-sync resumed remotely."
+                "端末の自動同期をリモートで再開しました。"
               } else {
-                "Device auto-sync paused remotely."
+                "端末の自動同期をリモートで一時停止しました。"
               },
             )
           }
@@ -408,7 +408,7 @@ class SmsBridgeViewModel(
           _uiState.update {
             it.copy(
               adminToggleSubmittingDeviceId = null,
-              adminErrorMessage = error.localizedMessage ?: "Unable to update device status.",
+              adminErrorMessage = error.localizedMessage ?: "端末ステータスの更新に失敗しました。",
             )
           }
         }
@@ -503,7 +503,7 @@ class SmsBridgeViewModel(
             it.copy(
               isSubmitting = false,
               adminStatus = AdminConfigStatus.MissingAdmin,
-              errorMessage = error.localizedMessage ?: "Unable to check Admin configuration.",
+              errorMessage = error.localizedMessage ?: "管理者設定を確認できませんでした。",
             )
           }
           startAdminPolling(onSyncActivated)
@@ -539,7 +539,7 @@ class SmsBridgeViewModel(
             isSubmitting = false,
             errorMessage = null,
             infoMessage = if (active) {
-              "SMS Bridge active • Only new incoming SMS will transfer automatically."
+              "Assistant 稼働中 • 新着SMSのみ自動で転送されます。"
             } else {
               null
             },
@@ -551,7 +551,7 @@ class SmsBridgeViewModel(
         _uiState.update {
           it.copy(
             isSubmitting = false,
-            errorMessage = error.localizedMessage ?: "Unable to register this device.",
+            errorMessage = error.localizedMessage ?: "この端末を登録できませんでした。",
           )
         }
       }
@@ -606,9 +606,9 @@ class SmsBridgeViewModel(
             it.copy(
               isSubmitting = false,
               infoMessage = if (active) {
-                "Auto-sync resumed for new incoming SMS."
+                "新着SMSの自動同期を再開しました。"
               } else {
-                "Auto-sync paused."
+                "自動同期を一時停止しました。"
               },
             )
           }
@@ -617,7 +617,7 @@ class SmsBridgeViewModel(
           _uiState.update {
             it.copy(
               isSubmitting = false,
-              errorMessage = error.localizedMessage ?: "Unable to update transfer status.",
+              errorMessage = error.localizedMessage ?: "転送ステータスを更新できませんでした。",
             )
           }
         }

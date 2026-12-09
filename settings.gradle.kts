@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "SMS Bridge"
+rootProject.name = "Assistant"
 
 include(":app")

@@ -1,5 +1,5 @@
 {
-  "name": "Masque ",
+  "name": "Assistant",
   "description": "Minimalist app to transfer SMS messages between phones using Firebase.",
   "requestFramePermissions": [],
   "majorCapabilities": [
